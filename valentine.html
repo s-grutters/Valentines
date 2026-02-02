@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root { --pink:#ff4d8d; --bg:#fff5f8; --text:#1f1f1f; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card{
+      width: min(720px, 100%);
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    h1{
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.02em;
+    }
+    p{ margin:0 0 18px; opacity: 0.8; }
+
+    /* Screen containers */
+    .screen { display:none; }
+    .screen.active { display:block; }
+
+    /* Buttons row */
+    .buttons{
+      position: relative;
+      height: 240px;
+      margin-top: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,77,141,0.06), rgba(0,0,0,0));
+      border: 1px dashed rgba(255,77,141,0.25);
+      overflow: hidden;
+    }
+
+    button{
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform .08s ease, box-shadow .2s ease;
+      user-select: none;
+    }
+    button:active { transform: scale(0.98); }
+
+    #yesBtn{
+      background: var(--pink);
+      color: white;
+      box-shadow: 0 12px 24px rgba(255,77,141,0.28);
+      position: absolute;
+      left: 22px;
+      top: 28px;
+    }
+    #noBtn{
+      background: #f2f2f2;
+      color: #333;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.10);
+      position: absolute;
+      left: 160px;
+      top: 28px;
+    }
+
+    /* Success screen */
+    .gifWrap{
+      display: grid;
+      gap: 14px;
+      place-items: center;
+      padding: 10px 0 6px;
+    }
+    .gifWrap img{
+      width: min(420px, 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+    }
+    .tiny{
+      font-size: 14px;
+      opacity: .75;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+
+    <!-- Screen 1 -->
+    <div id="screenAsk" class="screen active">
+      <h1>Will you be my valentine? 💘</h1>
+
+      <div id="arena" class="buttons" aria-label="valentine choices area">
+        <button id="yesBtn" type="button">Yes 💖</button>
+        <button id="noBtn" type="button">No 🥹</button>
+      </div>
+    </div>
+
+    <!-- Screen 2 -->
+    <div id="screenYes" class="screen">
+      <h1>My Spooooooookie 😘</h1>
+      <p>(Hope its enough notice (^_~) but cheese fondue?)</p>
+
+      <div class="gifWrap">
+        <img
+          id="yayGif"
+          src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHdrbjNrZ292M3JxNm5yN2prazY3eHpudTFzMXd0MmFyMHNpenRlYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/WK7omsLop0431tZjXb/giphy.gif"
+          alt="Cute valentine celebration gif"
+        />
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+
+    const screenAsk = document.getElementById("screenAsk");
+    const screenYes = document.getElementById("screenYes");
+
+    function moveNoButton() {
+      const arenaRect = arena.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const padding = 12;
+      const maxX = arenaRect.width - noRect.width - padding;
+      const maxY = arenaRect.height - noRect.height - padding;
+
+      // Try a few random positions; avoid hovering near the Yes button too much
+      for (let i = 0; i < 12; i++) {
+        const x = Math.max(padding, Math.floor(Math.random() * maxX));
+        const y = Math.max(padding, Math.floor(Math.random() * maxY));
+
+        const yesX = yesBtn.offsetLeft;
+        const yesY = yesBtn.offsetTop;
+        const dx = x - yesX;
+        const dy = y - yesY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > 90) {
+          noBtn.style.left = x + "px";
+          noBtn.style.top  = y + "px";
+          return;
+        }
+      }
+
+      // Fallback
+      noBtn.style.left = Math.max(padding, Math.floor(Math.random() * maxX)) + "px";
+      noBtn.style.top  = Math.max(padding, Math.floor(Math.random() * maxY)) + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("mousemove", moveNoButton);
+
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    yesBtn.addEventListener("click", () => {
+      screenAsk.classList.remove("active");
+      screenYes.classList.add("active");
+    });
+  </script>
+</body>
+</html>
+
